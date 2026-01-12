@@ -33,6 +33,7 @@ messages:
   invalidTarget: "&cPlayer not found or offline."
   selfReportDenied: "&cYou can't report yourself."
   noPermission: "&cNo permission."
+  playersOnly: "&cThis command can only be used by players."
   reportUsage: "&eUsage: &f/report <player> <reason...>"
   reportExample: "&7Example: &f/report Steve griefing my base"
   reloadDone: "&aConfig reloaded."

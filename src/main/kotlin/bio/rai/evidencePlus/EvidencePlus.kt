@@ -12,6 +12,7 @@ import bio.rai.evidencePlus.listeners.InventoryListener
 import bio.rai.evidencePlus.log.LogManager
 import bio.rai.evidencePlus.report.ReportService
 import bio.rai.evidencePlus.util.MessageService
+import org.bukkit.event.HandlerList
 import org.bukkit.plugin.java.JavaPlugin
 import java.time.ZoneId
 
@@ -42,10 +43,7 @@ class EvidencePlus : JavaPlugin() {
         getCommand("report")?.tabCompleter = reportCommand
         getCommand("evidence")?.setExecutor(EvidenceCommand(this))
 
-        server.pluginManager.registerEvents(ChatListener(this), this)
-        server.pluginManager.registerEvents(BlockListener(this), this)
-        server.pluginManager.registerEvents(InventoryListener(this), this)
-        server.pluginManager.registerEvents(CommandListener(this), this)
+        registerListeners(settings)
 
         logManager.cleanupStorageAsync()
         logger.info("EvidencePlus enabled.")
@@ -60,6 +58,23 @@ class EvidencePlus : JavaPlugin() {
         settings = SettingsLoader.load(this)
         messageService = MessageService { settings }
         logManager.updateSettings(settings)
+        HandlerList.unregisterAll(this)
+        registerListeners(settings)
         logManager.cleanupStorageAsync()
+    }
+
+    private fun registerListeners(settings: PluginSettings) {
+        if (settings.captureChat) {
+            server.pluginManager.registerEvents(ChatListener(this), this)
+        }
+        if (settings.captureBlocks) {
+            server.pluginManager.registerEvents(BlockListener(this), this)
+        }
+        if (settings.captureInventory) {
+            server.pluginManager.registerEvents(InventoryListener(this), this)
+        }
+        if (settings.captureCommands) {
+            server.pluginManager.registerEvents(CommandListener(this), this)
+        }
     }
 }

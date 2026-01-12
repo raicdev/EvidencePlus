@@ -1,47 +1,66 @@
 # EvidencePlus
 
-Minecraft 1.20.1 (Spigot/Paper API) plugin for collecting short evidence logs and sending reports to a Discord webhook.
+EvidencePlus is a Paper 1.20.1+ plugin that lets players report others in-game and sends a compact evidence bundle to a Discord webhook. It captures short recent logs (chat, blocks, inventory, commands) and supports cooldowns, merge windows, and optional JSONL storage. LuckPerms is not required.
 
-## Features
-- `/report <player> <reason...>` sends a Discord embed with recent logs and location.
-- Ring buffer per player (chat, blocks, inventory, commands).
-- Optional JSONL log storage with retention/limits.
-- Cooldowns, merge window, and basic filters (self-report/offline).
-- Admin lookup and reload commands.
+## Usage
+Example:
+```
+/report Steve griefing my base
+```
 
-## Setup
-1. Build: `./gradlew build`
-2. Drop the jar into your server `plugins` folder.
-3. Start the server once to generate `config.yml`.
-4. Set `webhook.url` and adjust settings as needed.
-
-## Commands
-- `/report <player> <reason...>`: Send a report with evidence logs.
+Commands:
+- `/report <player> <reason...>`: Submit a report.
 - `/evidence lookup <player>`: Show recent logs in chat.
 - `/evidence reload`: Reload config.
 
-## Permissions
-- `evidenceplus.report`
-- `evidenceplus.report.bypasscooldown`
-- `evidenceplus.admin.reload`
-- `evidenceplus.admin.lookup`
+## Discord payload (sent fields)
+- Reporter name + UUID
+- Target name + UUID
+- Reason (merged if multiple within the merge window)
+- Location (world + XYZ)
+- Time (server timezone)
+- Server name
+- Quick actions (tp snippet)
+- Recent logs (chat/blocks/inventory/commands depending on config)
 
-## Config (excerpt)
+## Permissions
+- `evidenceplus.report` (default: true)
+- `evidenceplus.report.bypasscooldown` (default: op)
+- `evidenceplus.admin.reload` (default: op)
+- `evidenceplus.admin.lookup` (default: op)
+
+## Config highlights
 ```yml
 serverName: "MyServer"
 webhook:
   url: "https://discord.com/api/webhooks/..."
+  username: "EvidencePlus"
+  avatarUrl: ""
 report:
   cooldownSeconds: 60
   mergeWindowSeconds: 120
+  allowOfflineTarget: false
+  allowSelfReport: false
+  maxReasonLength: 200
 logs:
   windowSeconds: 180
   maxEntriesPerType: 60
+  includeReporterLogs: false
+  capture:
+    chat: true
+    blocks: true
+    inventory: false
+    commands: false
+limits:
+  maxEmbedDescriptionChars: 3500
+  maxFieldValueChars: 900
+storage:
+  mode: "memory"
+  jsonlDir: "reports"
+  retentionDays: 7
+  maxFiles: 200
 ```
 
-## FAQ
-**Q: Reports are not sent.**  
-A: Check `webhook.url` and server console logs for HTTP errors.
-
-**Q: Logs feel too long.**  
-A: Reduce `logs.windowSeconds` or the `limits` section.
+## Notes
+- Designed for Paper 1.20.1+ (Bukkit API compatible).
+- Webhook URL is optional; if unset, reports are accepted but not sent to Discord.

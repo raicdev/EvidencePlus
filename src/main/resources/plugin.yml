@@ -1,5 +1,5 @@
 name: EvidencePlus
-version: '1.0-SNAPSHOT'
+version: ${version}
 main: bio.rai.evidencePlus.EvidencePlus
 api-version: '1.20'
 commands:
@@ -10,7 +10,6 @@ commands:
   evidence:
     description: Evidence admin commands.
     usage: /evidence <lookup|reload> <player?>
-    permission: evidenceplus.admin.lookup
 permissions:
   evidenceplus.report:
     default: true

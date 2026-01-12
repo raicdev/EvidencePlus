@@ -10,6 +10,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.util.logging.Level
 
 class DiscordWebhookClient(
     private val plugin: JavaPlugin,
@@ -21,11 +22,12 @@ class DiscordWebhookClient(
 
     private val maxRetries = 3
     private val retryDelayTicks = 40L
+    private val discordDescriptionLimit = 4096
+    private val discordFieldValueLimit = 1024
 
     fun sendReport(payload: ReportPayload) {
         val settings = settingsProvider()
         if (settings.webhookUrl.isBlank()) {
-            plugin.logger.warning("Webhook URL is not configured. Skipping report send.")
             return
         }
         sendWithRetry(payload, 1)
@@ -60,27 +62,29 @@ class DiscordWebhookClient(
             }
             success
         } catch (ex: Exception) {
-            plugin.logger.warning("Discord webhook send failed: ${ex.message}")
+            plugin.logger.log(Level.WARNING, "Discord webhook send failed.", ex)
             false
         }
     }
 
     private fun buildJson(settings: PluginSettings, payload: ReportPayload): String {
+        val fieldLimit = minOf(settings.maxFieldValueChars, discordFieldValueLimit)
+        val descriptionLimit = minOf(settings.maxEmbedDescriptionChars, discordDescriptionLimit)
         val reporterValue = TextUtil.trimToMax(
             "${payload.reporterName} (${payload.reporterUuid})",
-            settings.maxFieldValueChars
+            fieldLimit
         )
         val targetId = payload.targetUuid?.toString() ?: "unknown"
         val targetValue = TextUtil.trimToMax(
             "${payload.targetName} ($targetId)",
-            settings.maxFieldValueChars
+            fieldLimit
         )
-        val reasonValue = TextUtil.trimToMax(payload.reason, settings.maxFieldValueChars)
-        val locationValue = TextUtil.trimToMax(payload.location, settings.maxFieldValueChars)
-        val timeValue = TextUtil.trimToMax(payload.time, settings.maxFieldValueChars)
-        val serverValue = TextUtil.trimToMax(payload.serverName, settings.maxFieldValueChars)
-        val quickActionsValue = TextUtil.trimToMax(payload.quickActions, settings.maxFieldValueChars)
-        val descriptionValue = TextUtil.trimToMax(payload.logs, settings.maxEmbedDescriptionChars)
+        val reasonValue = TextUtil.trimToMax(TextUtil.sanitizeMentions(payload.reason), fieldLimit)
+        val locationValue = TextUtil.trimToMax(payload.location, fieldLimit)
+        val timeValue = TextUtil.trimToMax(payload.time, fieldLimit)
+        val serverValue = TextUtil.trimToMax(payload.serverName, fieldLimit)
+        val quickActionsValue = TextUtil.trimToMax(payload.quickActions, fieldLimit)
+        val descriptionValue = TextUtil.trimToMax(TextUtil.sanitizeMentions(payload.logs), descriptionLimit)
 
         val username = settings.webhookUsername
         val avatar = settings.webhookAvatarUrl

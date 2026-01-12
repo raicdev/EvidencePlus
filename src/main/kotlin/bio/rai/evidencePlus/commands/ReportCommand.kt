@@ -13,7 +13,7 @@ import org.bukkit.entity.Player
 class ReportCommand(private val plugin: EvidencePlus) : CommandExecutor, TabCompleter {
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
         if (sender !is Player) {
-            plugin.messageService.send(sender, plugin.settings.messages.noPermission)
+            plugin.messageService.send(sender, plugin.settings.messages.playersOnly)
             return true
         }
         if (!sender.hasPermission("evidenceplus.report")) {
@@ -31,7 +31,8 @@ class ReportCommand(private val plugin: EvidencePlus) : CommandExecutor, TabComp
             sendUsage(sender)
             return true
         }
-        val reason = TextUtil.trimToMax(reasonRaw, settings.maxReasonLength)
+        val sanitizedReason = TextUtil.sanitizeMentions(reasonRaw)
+        val reason = TextUtil.trimToMax(sanitizedReason, settings.maxReasonLength)
 
         val targetPlayer = Bukkit.getPlayerExact(targetName)
         val target = if (targetPlayer != null) {
