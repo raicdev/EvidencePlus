@@ -1,0 +1,39 @@
+serverName: "MyServer"
+webhook:
+  url: "https://discord.com/api/webhooks/..."
+  username: "EvidencePlus"
+  avatarUrl: ""
+report:
+  cooldownSeconds: 60
+  mergeWindowSeconds: 120
+  allowOfflineTarget: false
+  allowSelfReport: false
+  maxReasonLength: 200
+logs:
+  windowSeconds: 180
+  maxEntriesPerType: 60
+  includeReporterLogs: false
+  capture:
+    chat: true
+    blocks: true
+    inventory: false
+    commands: false
+limits:
+  maxEmbedDescriptionChars: 3500
+  maxFieldValueChars: 900
+storage:
+  mode: "memory"
+  jsonlDir: "reports"
+  retentionDays: 7
+  maxFiles: 200
+messages:
+  prefix: "&7[&bEvidence+&7] "
+  reportSent: "&aReported &f{target}&a. Thanks."
+  cooldown: "&cWait {seconds}s before reporting again."
+  invalidTarget: "&cPlayer not found or offline."
+  selfReportDenied: "&cYou can't report yourself."
+  noPermission: "&cNo permission."
+  reportUsage: "&eUsage: &f/report <player> <reason...>"
+  reportExample: "&7Example: &f/report Steve griefing my base"
+  reloadDone: "&aConfig reloaded."
+  lookupEmpty: "&7No recent logs."

@@ -1,0 +1,22 @@
+name: EvidencePlus
+version: '1.0-SNAPSHOT'
+main: bio.rai.evidencePlus.EvidencePlus
+api-version: '1.20'
+commands:
+  report:
+    description: Report a player.
+    usage: /report <player> <reason...>
+    permission: evidenceplus.report
+  evidence:
+    description: Evidence admin commands.
+    usage: /evidence <lookup|reload> <player?>
+    permission: evidenceplus.admin.lookup
+permissions:
+  evidenceplus.report:
+    default: true
+  evidenceplus.report.bypasscooldown:
+    default: op
+  evidenceplus.admin.reload:
+    default: op
+  evidenceplus.admin.lookup:
+    default: op
